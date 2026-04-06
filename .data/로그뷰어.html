@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPA 로그 뷰어</title>
+    <style>
+        /* 전체 페이지 스타일 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* 컨테이너 스타일 */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 헤더 스타일 */
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+
+        /* 필터 섹션 */
+        .filter-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group label {
+            font-weight: 500;
+            color: #555;
+        }
+
+        .filter-group select, .filter-group input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: white;
+        }
+
+        /* 테이블 컨테이너 */
+        .table-container {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        /* 테이블 스타일 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background-color: #34495e;
+            color: white;
+        }
+
+        th {
+            padding: 15px 20px;
+            text-align: left;
+            font-weight: 500;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 12px 20px;
+            border-bottom: 1px solid #ecf0f1;
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* 타임스탬프 컬럼 스타일 */
+        .timestamp {
+            font-family: 'Courier New', monospace;
+            color: #7f8c8d;
+            white-space: nowrap;
+        }
+
+        /* 로그 레벨별 스타일 */
+        .level {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            display: inline-block;
+            min-width: 70px;
+        }
+
+        .level-info {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .level-warn {
+            background-color: #fff3e0;
+            color: #e65100;
+        }
+
+        .level-error {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .level-trace {
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+
+        /* 메시지 컬럼 스타일 */
+        .message {
+            max-width: 600px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .message:hover {
+            white-space: normal;
+            word-wrap: break-word;
+        }
+
+        /* 반응형 디자인 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+                margin-bottom: 20px;
+            }
+
+            .filter-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-group select, .filter-group input {
+                width: 100%;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px 10px;
+            }
+
+            .message {
+                max-width: 200px;
+            }
+
+            /* 모바일에서는 타임스탬프 시간만 표시 */
+            .timestamp-date {
+                display: none;
+            }
+        }
+
+        /* 로딩 스피너 */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+
+        /* 데이터 없음 메시지 */
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #95a5a6;
+            font-style: italic;
+        }
+
+        /* 통계 정보 */
+        .stats {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        /* 행 클릭 가능 스타일 */
+        tbody tr {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        tbody tr:hover {
+            background-color: #e3f2fd;
+        }
+
+        /* 모달 스타일 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 20px;
+            background-color: #34495e;
+            color: white;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.5em;
+            font-weight: 400;
+        }
+
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .close:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        /* 상세 정보 테이블 */
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .detail-table th {
+            background-color: #ecf0f1;
+            padding: 10px;
+            text-align: left;
+            font-weight: 600;
+            color: #2c3e50;
+            border: 1px solid #ddd;
+            width: 30%;
+        }
+
+        .detail-table td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            word-break: break-word;
+        }
+
+        /* JSON 뷰어 스타일 */
+        .json-viewer {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .json-key {
+            color: #881391;
+            font-weight: bold;
+        }
+
+        .json-string {
+            color: #0451a5;
+        }
+
+        .json-number {
+            color: #098658;
+        }
+
+        .json-boolean {
+            color: #0000ff;
+        }
+
+        .json-null {
+            color: #999;
+        }
+
+        /* 상세보기 아이콘 */
+        .detail-icon {
+            margin-left: 10px;
+            color: #3498db;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>RPA 로그 뷰어</h1>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <span class="stat-label">전체 로그:</span>
+                <span class="stat-value" id="totalCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">정보:</span>
+                <span class="stat-value" style="color: #2e7d32;" id="infoCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">경고:</span>
+                <span class="stat-value" style="color: #e65100;" id="warnCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">오류:</span>
+                <span class="stat-value" style="color: #c62828;" id="errorCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">추적:</span>
+                <span class="stat-value" style="color: #1565c0;" id="traceCount">0</span>
+            </div>
+        </div>
+
+        <div class="filter-section">
+            <div class="filter-group">
+                <label for="levelFilter">로그 레벨:</label>
+                <select id="levelFilter" onchange="filterLogs()">
+                    <option value="">전체</option>
+                    <option value="Info">정보 (Info)</option>
+                    <option value="Warn">경고 (Warn)</option>
+                    <option value="Error">오류 (Error)</option>
+                    <option value="Trace">추적 (Trace)</option>
+                </select>
+                
+                <label for="searchFilter">검색:</label>
+                <input type="text" id="searchFilter" placeholder="메시지 검색..." onkeyup="filterLogs()">
+                
+                <label for="logFile" style="display: none;">로그 파일:</label>
+                <input type="file" id="logFile" accept=".txt,.log" onchange="handleFileUpload(event)" style="max-width: 200px; display: none;">
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="logTable">
+                <thead>
+                    <tr>
+                        <th>타임스탬프</th>
+                        <th>레벨</th>
+                        <th>파일명</th>
+                        <th>메시지 (클릭하여 상세보기)</th>
+                    </tr>
+                </thead>
+                <tbody id="logTableBody">
+                    </tbody>
+            </table>
+        </div>
+        
+        <div id="noDataMessage" class="no-data" style="display: none;">
+            검색 조건에 맞는 로그가 없습니다.
+        </div>
+    </div>
+
+    <div id="logDetailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>로그 상세 정보</h2>
+                <button class="close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <table class="detail-table">
+                    <tbody id="detailTableBody">
+                        </tbody>
+                </table>
+                <h3 style="margin-top: 20px; margin-bottom: 10px;">전체 JSON 데이터</h3>
+                <div id="jsonViewer" class="json-viewer">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 전역 변수로 로그 데이터 저장
+        let logData = [];
+        let filteredData = [];
+
+        // HTML 이스케이프 함수
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 로그 파싱 함수
+        function parseRPALog(logText) {
+    // --- 1단계: 전처리 (데이터 정제) ---
+
+    // 1-1. 붙어있는 로그 분리: "}(타임스탬프)" 형태를 "}\n(타임스탬프)"로 수정합니다.
+    const preprocessedText = logText.replace(/(})\s*(\d{2}:\d{2}:\d{2}\.\d+)/g, '$1\n$2');
+    
+    // 라인 분할 시 \r\n (윈도우)와 \n (유닉스) 줄바꿈을 모두 처리합니다.
+    const lines = preprocessedText.trim().split(/\r?\n/);
+    const parsedLogs = [];
+    const logStartRegex = /^(\d{2}:\d{2}:\d{2}\.\d+)\s+(\w+)\s+(.+)/;
+
+    let i = 0;
+    while (i < lines.length) {
+        const currentLine = lines[i];
+        const match = currentLine.match(logStartRegex);
+
+        if (match) {
+            // --- 2단계: 로그 그룹화 ---
+            const time = match[1];
+            const level = match[2];
+            let jsonContentString = match[3]; // JSON 내용의 첫 부분
+            const startLineNumber = i + 1;
+
+            // 다음 줄이 새로운 로그의 시작이 아니라면, 현재 로그의 일부로 간주하여 모두 합칩니다.
+            // 이 과정에서 여러 줄에 걸친 로그 메시지가 하나의 문자열로 합쳐집니다.
+            let nextIndex = i + 1;
+            while (nextIndex < lines.length && !lines[nextIndex].match(logStartRegex)) {
+                jsonContentString += '\n' + lines[nextIndex];
+                nextIndex++;
+            }
+
+            // --- 3단계: 파싱 ---
+            try {
+                // 파싱 직전에 모든 잠재적 오류를 수정합니다.
+                // 1. 백슬래시를 이중 백슬래시로 만들어 `C:\`나 `\r`같은 문자열 문제를 해결합니다.
+                // 2. 문자열 안에 포함된 실제 줄바꿈(newline), 캐리지 리턴(carriage return) 등 제어 문자를
+                //    JSON이 인식할 수 있는 문자열('\\n', '\\r')로 변경합니다.
+                const sanitizedString = jsonContentString
+                    .replace(/\\/g, '\\\\') // 중요: 다른 어떤 변환보다 먼저 실행되어야 합니다.
+                    .replace(/\n/g, '\\n')
+                    .replace(/\r/g, '\\r');
+
+                const jsonData = JSON.parse(sanitizedString);
+                
+                parsedLogs.push({
+                    timestamp: jsonData.timeStamp || time,
+                    time: time,
+                    level: level,
+                    message: jsonData.message || '',
+                    fullData: jsonData,
+                    lineNumber: startLineNumber,
+                });
+            } catch (e) {
+                // 전처리 후에도 파싱이 실패하는 드문 경우를 대비한 최종 예외 처리
+                console.warn(`최종 파싱 오류 (라인 ${startLineNumber}에서 시작):`, e.message);
+                console.log('파싱 실패 콘텐츠:', jsonContentString);
+                
+                parsedLogs.push({
+                    timestamp: time,
+                    time: time,
+                    level: level,
+                    message: "파싱 최종 실패",
+                    fullData: { rawData: jsonContentString, parseError: e.message },
+                    lineNumber: startLineNumber,
+                    hasError: true,
+                });
+            }
+            i = nextIndex;
+        } else {
+            // 로그 시작 형식이 아닌 라인은 경고를 표시하고 건너뜁니다.
+            if (currentLine.trim()) {
+                console.warn(`잘못된 로그 형식 (라인 ${i + 1}):`, currentLine);
+            }
+            i++;
+        }
+    }
+    return parsedLogs;
+}
+
+        // 더미 데이터 (실제 로그 형식과 동일)
+        const dummyLogText = `{LOGDATA}`;
+
+        // 로그 데이터를 테이블에 렌더링하는 함수
+        function renderLogs(logs) {
+            const tbody = document.getElementById('logTableBody');
+            tbody.innerHTML = '';
+
+            if (logs.length === 0) {
+                document.getElementById('noDataMessage').style.display = 'block';
+                document.querySelector('.table-container').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('noDataMessage').style.display = 'none';
+            document.querySelector('.table-container').style.display = 'block';
+
+            logs.forEach((log, index) => {
+                const row = document.createElement('tr');
+                row.setAttribute('data-index', logData.indexOf(log));
+                row.setAttribute('onclick', `showLogDetail(${logData.indexOf(log)})`);
+                
+                // 파싱 오류가 있는 경우 행 스타일 변경
+                if (log.hasError) {
+                    row.style.backgroundColor = '#fff3e0';
+                }
+                
+                // 타임스탬프 포맷팅
+                const timestamp = log.timestamp ? new Date(log.timestamp).toLocaleString('ko-KR') : log.time;
+                
+                // 레벨 클래스 결정
+                const levelClass = `level-${log.level.toLowerCase()}`;
+                
+                row.innerHTML = `
+                    <td class="timestamp">
+                        <span class="timestamp-date">${timestamp.split(' ')[0]} </span>
+                        <span>${log.time}</span>
+                    </td>
+                    <td>
+                        <span class="level ${levelClass}">${log.level.toUpperCase()}</span>
+                    </td>
+                    <td>${escapeHtml(log.fullData.fileName || '-')}</td>
+                    <td class="message" title="${escapeHtml(log.message)}">
+                        ${escapeHtml(log.message)}
+                        <span class="detail-icon">🔍</span>
+                        ${log.hasError ? '<span style="color: #e65100; margin-left: 5px;">⚠️</span>' : ''}
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // 통계 업데이트 함수
+        function updateStats() {
+            const stats = {
+                total: logData.length,
+                info: logData.filter(log => log.level.toLowerCase() === 'info').length,
+                warn: logData.filter(log => log.level.toLowerCase() === 'warn').length,
+                error: logData.filter(log => log.level.toLowerCase() === 'error').length,
+                trace: logData.filter(log => log.level.toLowerCase() === 'trace').length,
+                parseError: logData.filter(log => log.hasError).length
+            };
+
+            document.getElementById('totalCount').textContent = stats.total;
+            document.getElementById('infoCount').textContent = stats.info;
+            document.getElementById('warnCount').textContent = stats.warn;
+            document.getElementById('errorCount').textContent = stats.error;
+            document.getElementById('traceCount').textContent = stats.trace;
+            
+            // 파싱 오류가 있는 경우 표시
+            if (stats.parseError > 0) {
+                const statsDiv = document.querySelector('.stats');
+                if (!document.getElementById('parseErrorCount')) {
+                    const errorStatItem = document.createElement('div');
+                    errorStatItem.className = 'stat-item';
+                    errorStatItem.innerHTML = `
+                        <span class="stat-label">파싱 오류:</span>
+                        <span class="stat-value" style="color: #e65100;" id="parseErrorCount">${stats.parseError}</span>
+                    `;
+                    statsDiv.appendChild(errorStatItem);
+                } else {
+                    document.getElementById('parseErrorCount').textContent = stats.parseError;
+                }
+            }
+        }
+
+        // 필터링 함수
+        function filterLogs() {
+            const levelFilter = document.getElementById('levelFilter').value.toLowerCase();
+            const searchFilter = document.getElementById('searchFilter').value.toLowerCase();
+
+            filteredData = logData.filter(log => {
+                const levelMatch = !levelFilter || log.level.toLowerCase() === levelFilter;
+                const searchMatch = !searchFilter || log.message.toLowerCase().includes(searchFilter);
+                return levelMatch && searchMatch;
+            });
+
+            renderLogs(filteredData);
+        }
+
+        // 실제 로그 데이터 로드 함수 (파일이나 API에서 로그를 가져올 때 사용)
+        function loadLogData(logText) {
+            logData = parseRPALog(logText);
+            filteredData = [...logData];
+            updateStats();
+            renderLogs(filteredData);
+        }
+
+        // 페이지 로드 시 더미 데이터로 초기화
+        window.onload = function() {
+            loadLogData(dummyLogText);
+        };
+
+        // 외부에서 로그 데이터를 업데이트할 수 있는 함수
+        window.updateLogData = function(newLogText) {
+            loadLogData(newLogText);
+        };
+
+        // 로그 상세보기 모달 표시
+        function showLogDetail(index) {
+            const log = logData[index];
+            if (!log) return;
+
+            const modal = document.getElementById('logDetailModal');
+            const detailTableBody = document.getElementById('detailTableBody');
+            const jsonViewer = document.getElementById('jsonViewer');
+
+            // 상세 정보 테이블 생성
+            detailTableBody.innerHTML = '';
+            
+            // 파싱 오류가 있는 경우
+            if (log.hasError) {
+                const errorRow = document.createElement('tr');
+                errorRow.innerHTML = `
+                    <th style="color: #c62828;">파싱 오류</th>
+                    <td style="color: #c62828;">${log.fullData.parseError}</td>
+                `;
+                detailTableBody.appendChild(errorRow);
+            } else if (log.cleanedJson) {
+                const cleanedRow = document.createElement('tr');
+                cleanedRow.innerHTML = `
+                    <th style="color: #e65100;">참고</th>
+                    <td style="color: #e65100;">이스케이프 문자가 제거된 데이터입니다</td>
+                `;
+                detailTableBody.appendChild(cleanedRow);
+            }
+            
+            // 주요 필드들을 테이블로 표시
+            const mainFields = [
+                { key: '라인 번호', value: log.lineNumber || '-' },
+                { key: '시간', value: log.time },
+                { key: '타임스탬프', value: log.timestamp || '-' },
+                { key: '레벨', value: log.level },
+                { key: '메시지', value: log.message },
+                { key: '로그 타입', value: log.fullData.logType || '-' },
+                { key: '파일명', value: log.fullData.fileName || '-' },
+                { key: '프로세스명', value: log.fullData.processName || '-' },
+                { key: '머신명', value: log.fullData.machineName || '-' },
+                { key: '로봇명', value: log.fullData.robotName || '-' },
+                { key: 'Job ID', value: log.fullData.jobId || '-' },
+                { key: 'Fingerprint', value: log.fullData.fingerprint || '-' }
+            ];
+
+            mainFields.forEach(field => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <th>${field.key}</th>
+                    <td>${field.value}</td>
+                `;
+                detailTableBody.appendChild(row);
+            });
+
+            // 특수 필드 처리 (dic_설정, 과제알람Table 등)
+            if (log.fullData['dic_설정']) {
+                const settingRow = document.createElement('tr');
+                settingRow.innerHTML = `
+                    <th>설정값</th>
+                    <td><button onclick="toggleSettingDetail()">설정 상세보기 ▼</button></td>
+                `;
+                detailTableBody.appendChild(settingRow);
+            }
+
+            // 과제알람Table이 있는 경우
+            if (log.fullData['과제알람Table']) {
+                const alarmRow = document.createElement('tr');
+                alarmRow.innerHTML = `
+                    <th>알람 설정</th>
+                    <td><button onclick="toggleAlarmTable()">알람 테이블 보기 ▼</button></td>
+                `;
+                detailTableBody.appendChild(alarmRow);
+            }
+
+            // 트랜잭션 정보가 있는 경우
+            if (log.fullData.transactionId || log.fullData.transactionState) {
+                if (log.fullData.transactionId) {
+                    const transRow = document.createElement('tr');
+                    transRow.innerHTML = `
+                        <th>트랜잭션 ID</th>
+                        <td>${log.fullData.transactionId}</td>
+                    `;
+                    detailTableBody.appendChild(transRow);
+                }
+                if (log.fullData.transactionState) {
+                    const stateRow = document.createElement('tr');
+                    stateRow.innerHTML = `
+                        <th>트랜잭션 상태</th>
+                        <td>${log.fullData.transactionState}</td>
+                    `;
+                    detailTableBody.appendChild(stateRow);
+                }
+                if (log.fullData.transactionStatus) {
+                    const statusRow = document.createElement('tr');
+                    statusRow.innerHTML = `
+                        <th>트랜잭션 결과</th>
+                        <td>${log.fullData.transactionStatus}</td>
+                    `;
+                    detailTableBody.appendChild(statusRow);
+                }
+            }
+
+            // JSON 데이터 표시
+            if (log.hasError && log.fullData.rawData) {
+                // 파싱 실패한 원본 데이터 표시
+                jsonViewer.innerHTML = `<div style="color: #c62828;">원본 데이터:</div><pre>${escapeHtml(log.fullData.rawData)}</pre>`;
+            } else {
+                // 정상적으로 파싱된 JSON 표시
+                jsonViewer.innerHTML = syntaxHighlightJSON(JSON.stringify(log.fullData, null, 2));
+            }
+
+            // 설정값 상세 정보를 위한 전역 변수 저장
+            window.currentLogDetail = log;
+
+            // 모달 표시
+            modal.style.display = 'block';
+        }
+
+        // 설정값 토글 함수
+        function toggleSettingDetail() {
+            const jsonViewer = document.getElementById('jsonViewer');
+            const settings = window.currentLogDetail.fullData['dic_설정'];
+            
+            if (settings) {
+                const formattedSettings = Object.entries(settings).map(([key, value]) => {
+                    // 값이 객체인 경우 JSON 문자열로 변환
+                    const displayValue = typeof value === 'object' ? JSON.stringify(value, null, 2) : value;
+                    return `<tr><td style="font-weight: bold; padding: 5px; vertical-align: top;">${key}</td><td style="padding: 5px; white-space: pre-wrap;">${escapeHtml(displayValue)}</td></tr>`;
+                }).join('');
+                
+                jsonViewer.innerHTML = `
+                    <h3>설정값 상세</h3>
+                    <table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd;">
+                        ${formattedSettings}
+                    </table>
+                    <br>
+                    <button onclick="showFullJSON()">전체 JSON 보기</button>
+                `;
+            }
+        }
+
+        // 전체 JSON으로 돌아가기
+        function showFullJSON() {
+            const jsonViewer = document.getElementById('jsonViewer');
+            if (window.currentLogDetail && !window.currentLogDetail.hasError) {
+                jsonViewer.innerHTML = syntaxHighlightJSON(JSON.stringify(window.currentLogDetail.fullData, null, 2));
+            }
+        }
+
+        // 알람 테이블 토글 함수
+        function toggleAlarmTable() {
+            const jsonViewer = document.getElementById('jsonViewer');
+            const alarmTable = window.currentLogDetail.fullData['과제알람Table'];
+            
+            if (alarmTable) {
+                // CSV 형식의 문자열을 테이블로 변환
+                // 다양한 줄바꿈 형식 처리
+                const lines = alarmTable.split(/\r\n|\r|\n|\\r\\n|\\r|\\n/);
+                let tableHTML = '<h3>알람 설정 테이블</h3><table style="width: 100%; border-collapse: collapse; border: 1px solid #ddd;">';
+                
+                lines.forEach((line, index) => {
+                    if (line.trim()) {
+                        const cells = line.split(',');
+                        const cellTag = index === 0 ? 'th' : 'td';
+                        const style = index === 0 ? 'style="background-color: #ecf0f1; font-weight: bold; padding: 8px; border: 1px solid #ddd;"' : 'style="padding: 8px; border: 1px solid #ddd;"';
+                        
+                        tableHTML += '<tr>';
+                        cells.forEach(cell => {
+                            tableHTML += `<${cellTag} ${style}>${escapeHtml(cell.trim())}</${cellTag}>`;
+                        });
+                        tableHTML += '</tr>';
+                    }
+                });
+                
+                tableHTML += '</table><br><button onclick="showFullJSON()">전체 JSON 보기</button>';
+                jsonViewer.innerHTML = tableHTML;
+            }
+        }
+
+        // 모달 닫기
+        function closeModal() {
+            document.getElementById('logDetailModal').style.display = 'none';
+        }
+
+        // JSON 구문 강조
+        function syntaxHighlightJSON(json) {
+            json = json.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            
+            return json.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+                let cls = 'json-number';
+                if (/^"/.test(match)) {
+                    if (/:$/.test(match)) {
+                        cls = 'json-key';
+                    } else {
+                        cls = 'json-string';
+                    }
+                } else if (/true|false/.test(match)) {
+                    cls = 'json-boolean';
+                } else if (/null/.test(match)) {
+                    cls = 'json-null';
+                }
+                return '<span class="' + cls + '">' + match + '</span>';
+            });
+        }
+
+        // 모달 외부 클릭 시 닫기
+        window.onclick = function(event) {
+            const modal = document.getElementById('logDetailModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        };
+
+        // ESC 키로 모달 닫기
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // 파일 업로드 핸들러
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    const logText = e.target.result;
+                    window.updateLogData(logText);
+                    console.log(`로그 파일 로드 완료: ${file.name}`);
+                } catch (error) {
+                    console.error('로그 파일 파싱 오류:', error);
+                    alert('로그 파일을 읽는 중 오류가 발생했습니다.');
+                }
+            };
+            
+            reader.onerror = function() {
+                console.error('파일 읽기 오류');
+                alert('파일을 읽을 수 없습니다.');
+            };
+            
+            reader.readAsText(file, 'UTF-8');
+        }
+    </script>
+</body>
+</html>

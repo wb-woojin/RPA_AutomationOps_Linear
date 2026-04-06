@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>RPA 작업 {{Status}} 알림</title>
+    <!--[if mso]>
+    <style>
+        td, p, h1, h2, a {font-family: 'Malgun Gothic', '맑은 고딕', Arial, sans-serif !important;}
+    </style>
+    <noscript>
+        <xml>
+            <o:OfficeDocumentSettings>
+                <o:PixelsPerInch>96</o:PixelsPerInch>
+            </o:OfficeDocumentSettings>
+        </xml>
+    </noscript>
+    <![endif]-->
+</head>
+<body style="margin: 0; padding: 0; font-family: 'Malgun Gothic', '맑은 고딕', 'Apple SD Gothic Neo', 'Segoe UI', Arial, sans-serif; background-color: #ffffff; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%;">
+    <table cellpadding="0" cellspacing="0" border="0" width="100%" role="presentation" style="background-color: #ffffff; padding: 20px 0;">
+        <tr>
+            <td align="center">
+                <!--[if mso | IE]>
+                <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="700" align="center" style="width:700px;">
+                <tr>
+                <td>
+                <![endif]-->
+                <!-- 메인 컨테이너: 원본 디자인의 700px 너비 유지 -->
+                <table cellpadding="0" cellspacing="0" border="0" width="100%" role="presentation" style="max-width: 700px; background-color: #ffffff; border: 1px solid #e0e0e0;">
+                    
+                    <!-- 헤더 영역 -->
+                    <tr>
+                        <td style="background-color: #ffffff; padding: 25px 40px; border-bottom: 2px solid {{HeaderColor}};">
+                            <table cellpadding="0" cellspacing="0" border="0" width="100%" role="presentation">
+                                <tr>
+                                    <td align="center">
+                                        <h1 style="margin: 0 0 10px 0; color: {{HeaderColor}}; font-size: 22px; font-weight: 600; letter-spacing: -0.5px;">
+                                            RPA 작업 {{Status}} 알림
+                                        </h1>
+                                        <p style="margin: 0; color: #4a5568; font-size: 14px;">
+                                            {{StatusMessage}}
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    
+                    <!-- 상세 처리 내용 -->
+                    <tr>
+                        <td style="padding: 30px 40px 20px 40px; border-bottom: 1px solid #e0e0e0;">
+                            <table cellpadding="0" cellspacing="0" border="0" width="100%" role="presentation">
+                                <tr>
+                                    <td>
+                                        <h2 style="margin: 0 0 15px 0; color: #2d3748; font-size: 18px; font-weight: 600;">
+                                            상세 처리 내용
+                                        </h2>
+                                        <div style="color: #4a5568; font-size: 14px; line-height: 1.8; background-color: #f7fafc; padding: 15px; border-left: 3px solid {{StatusColor}}; max-height: 300px; max-width: 700px; overflow-y: auto; overflow-x: auto;">
+                                            {{Body}}
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+			{{추가탭}}
+                    
+                    <!-- [수정] 작업 정보와 실행 시간 정보를 2단 레이아웃으로 통합 -->
+                    <tr>
+                        <td style="padding: 20px 40px 20px 40px; border-bottom: 1px solid #e0e0e0;">
+                            <table cellpadding="0" cellspacing="0" border="0" width="100%" role="presentation">
+                                <tr>
+                                    <!-- 왼쪽 열: 작업 정보 -->
+                                    <td width="50%" valign="top" style="padding-right: 10px;">
+                                        <h2 style="margin: 0 0 20px 0; color: #2d3748; font-size: 18px; font-weight: 600;">작업 정보</h2>
+                                        <table cellpadding="0" cellspacing="0" border="0" width="100%" role="presentation">
+                                            <tr>
+                                                <td width="80" style="padding: 8px 0; color: #718096; font-size: 14px;"><strong>업무명:</strong></td>
+                                                <td style="padding: 8px 0; color: #2d3748; font-size: 14px;">{{업무명}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td width="80" style="padding: 8px 0; color: #718096; font-size: 14px;"><strong>로봇명:</strong></td>
+                                                <td style="padding: 8px 0; color: #2d3748; font-size: 14px;">{{RobotName}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td width="80" style="padding: 8px 0; color: #718096; font-size: 14px;"><strong>실행 환경:</strong></td>
+                                                <td style="padding: 8px 0; color: #2d3748; font-size: 14px;">{{Environment}} / {{UserName}}</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <!-- 오른쪽 열: 실행 시간 정보 -->
+                                    <td width="50%" valign="top" style="padding-left: 10px;">
+                                        <h2 style="margin: 0 0 20px 0; color: #2d3748; font-size: 18px; font-weight: 600;">실행 시간 정보</h2>
+                                        <table cellpadding="0" cellspacing="0" border="0" width="100%" role="presentation">
+                                            <tr>
+                                                <td width="80" style="padding: 8px 0; color: #718096; font-size: 14px;"><strong>시작 시간:</strong></td>
+                                                <td style="padding: 8px 0; color: #2d3748; font-size: 14px;">{{StartTime}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td width="80" style="padding: 8px 0; color: #718096; font-size: 14px;"><strong>종료 시간:</strong></td>
+                                                <td style="padding: 8px 0; color: #2d3748; font-size: 14px;">{{EndTime}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td width="80" style="padding: 8px 0; color: #718096; font-size: 14px;"><strong>소요 시간:</strong></td>
+                                                <td style="padding: 8px 0; color: #2d3748; font-size: 14px;">{{Duration}}</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    
+                    <!-- 담당자 정보 및 유의사항 -->
+                    <tr>
+                        <td style="padding: 20px 40px 30px 40px;">
+                            <table cellpadding="15" cellspacing="0" border="0" width="100%" role="presentation" style="background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 4px;">
+                                <tr>
+                                    <td>
+                                        <p style="margin: 0 0 10px 0; color: #2d3748; font-size: 14px; font-weight: 600;">
+                                            📌 담당자 정보
+                                        </p>
+                                        <table cellpadding="0" cellspacing="0" border="0" width="100%" role="presentation">
+                                            <tr>
+                                                <td width="120" style="padding: 5px 0; color: #4a5568; font-size: 13px;"><strong>RPA 담당자:</strong></td>
+                                                <td style="padding: 5px 0; color: #4a5568; font-size: 13px;">{{RPA담당자}}</td>
+                                            </tr>
+                                            <tr>
+                                                <td width="120" style="padding: 5px 0; color: #4a5568; font-size: 13px;"><strong>연락처:</strong></td>
+                                                <td style="padding: 5px 0; color: #4a5568; font-size: 13px;">{{ContactInfo}}</td>
+                                            </tr>
+                                        </table>
+                                        <hr style="border: none; border-top: 1px solid #dee2e6; margin: 15px 0;">
+                                        <p style="margin: 0 0 8px 0; color: #4a5568; font-size: 13px; line-height: 1.6;">
+                                            • 본 메일은 자동 발송된 메일로 회신이 불가합니다.
+                                        </p>
+                                        <p style="margin: 0; color: #4a5568; font-size: 13px; line-height: 1.6;">
+                                            • 문의 사항은 담당자에게 문의 바랍니다.
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    
+                    <!-- 푸터 영역 -->
+                    <tr>
+                        <td style="background-color: #f7fafc; padding: 20px 40px; border-top: 1px solid #e0e0e0;">
+                            <table cellpadding="0" cellspacing="0" border="0" width="100%" role="presentation">
+                                <tr>
+                                    <td align="center">
+                                        <p style="margin: 0; color: #718096; font-size: 12px;">
+                                            이 메일은 RPA 로봇에서 자동으로 발송되었습니다.
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+                <!--[if mso | IE]>
+                </td>
+                </tr>
+                </table>
+                <![endif]-->
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
+{{메일 하단 내용}}
